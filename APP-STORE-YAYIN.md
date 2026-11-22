@@ -51,7 +51,7 @@ Sonra bulduklarını kısa bir tabloyla göster ve şu soruları **tek mesajda**
 
 1. Uygulamanın mağazadaki adı ne olsun? (en çok 30 karakter)
 2. Hangi dillerde yayınlanacak? (ör. Türkçe ve İngilizce)
-3. Hangi ülkelerde satılacak? (hepsi mi, yalnız bazıları mı)
+3. Hangi ülkelerde satılacak? (hepsi mi, yalnız bazıları mı) Oyunsa Çin için devlet onaylı oyun lisansınız var mı?
 4. Geliştirici hesabı bireysel mi, şirket mi? Avrupa Birliği'nde satılacaksa tüccar (trader) olarak mı görüneceksiniz?
 5. Fiyat modeli: ücretsiz, ücretli, uygulama içi satın alma, abonelik? Abonelik varsa planlar, fiyatlar, deneme süresi.
 6. Destek e-postası ve destek sayfası adresi. Gizlilik politikası için bir web adresiniz var mı? (Yoksa Adım 5'te birlikte kurarız.)
@@ -75,7 +75,8 @@ Ajan bu maddeleri projede kontrol eder, eksikleri `app-store/teknik.md` dosyası
 - **Açılış ekranı ve yön:** Launch screen var, desteklenen yönler doğru (oyun dikeyse yalnız dikey).
 - **Cihazlar:** Uygulama iPad'de de çalışacak şekilde işaretliyse iPad ekran görüntüleri de zorunlu olur. iPad için
   hazırlanmadıysa yalnız iPhone seç.
-- **İzin metinleri:** Kullanılan her izin için `Info.plist`'te açık bir açıklama (Adım 5).
+- **İzin metinleri:** Kullanılan her izin için `Info.plist`'te açık bir açıklama (Adım 5). Ana metin İngilizce yazılır,
+  diğer diller yerelleştirme dosyasıyla (`InfoPlist.strings`) eklenir.
 - **Şifreleme beyanı:** Uygulama yalnız HTTPS ve işletim sisteminin standart şifrelemesini kullanıyorsa `Info.plist`'e
   `ITSAppUsesNonExemptEncryption` = `NO` eklenir; böylece her yüklemede ihracat sorusu sorulmaz.
 - **Gizlilik bildirimi (privacy manifest):** Projede `PrivacyInfo.xcprivacy` olmalı. Uygulama "sebep gerektiren API"
@@ -83,13 +84,22 @@ Ajan bu maddeleri projede kontrol eder, eksikleri `app-store/teknik.md` dosyası
   Kullanılan üçüncü taraf SDK'ların kendi bildirimleri ve imzaları da pakette olmalı.
 - **Xcode ve SDK:** 28 Nisan 2026'dan beri App Store yalnız Xcode 26 ve iOS 26 SDK ile derlenmiş build kabul ediyor; 9 Eylül 2026'dan beri en düşük hedef iOS 13. Yeni şart çıkıp çıkmadığını "Upcoming requirements" sayfasından kontrol et.
 - **İmzalama:** Xcode'da "Automatically manage signing" ve doğru takım (Team). Sertifika ve profil işleri Xcode'a bırakılır.
+  Komut satırından imzalarken Mac anahtarlığı şifre sorabilir; ekran kilitliyse iş orada takılır. Şifreyi kullanıcı girer
+  ("Always Allow").
+- **Açılış ağa bağlı kalmasın.** İnceleme cihazlarının ağı yavaş ya da kısıtlı olabiliyor. Açılışta sunucudan cevap bekleyen her
+  istek zaman aşımına sahip olsun; cevap gelmese de uygulama açılış ekranında takılı kalmasın. "Açılış ekranında takıldı"
+  2.1 reddinin en sık görülen şeklidir.
+- **Gönderilecek build'in kendisini dene.** Geliştirme sürümünde çalışan şey mağaza build'inde çalışmayabilir: eski yerel
+  klasörden arşivlenen build'de yeni eklenen bir modül eksik kalabilir. TestFlight'a yüklenen build'i kullanıcı gerçek bir
+  iPhone'da açar ve ana akışı baştan sona dener; ajan denenecek adımları liste olarak verir. Apple yalnız iPhone için yapılmış uygulamaları da iPad'de açıp inceleyebiliyor; elinde
+  iPad ya da iPad simülatörü varsa orada da aç.
 
 **Motora göre notlar:**
 
 | Motor | Dikkat |
 | --- | --- |
 | Swift / SwiftUI | Hepsi Xcode projesinde; `Info.plist` ve `PrivacyInfo.xcprivacy` projeye eklenir. |
-| Expo / React Native | Ayarlar `app.json` / `app.config` içinde (`ios.bundleIdentifier`, `ios.buildNumber`, `ios.infoPlist`, `ios.privacyManifests`). Build ve gönderim EAS ile. |
+| Expo / React Native | Ayarlar `app.json` / `app.config` içinde (`ios.bundleIdentifier`, `ios.buildNumber`, `ios.infoPlist`, `ios.privacyManifests`). Build ve gönderim EAS ile. Yerelde Xcode ile arşivleniyorsa önce `npx expo prebuild --clean`; eski `ios/` klasörü yeni eklenen modülleri içermez. |
 | Flutter | `ios/Runner/Info.plist`, sürüm `pubspec.yaml` içinde; `flutter build ipa`. |
 | Godot 4 | iOS dışa aktarma ayarında Team ID boşsa dışa aktarma reddedilir. `privacy/tracking_enabled` açık ama takip alan adı listesi boşsa Apple build'i "Invalid tracking information" (ITMS-91064) ile geri çevirir; takip yoksa kapalı tut. UserDefaults için sebep kodu CA92.1. Godot oyunları iOS Simulator'da çalışmayabilir, testi gerçek iPhone'da yap. |
 | Unity | Xcode projesi olarak dışa aktarılır, ayarlar Player Settings > iOS ve Xcode'da. |
@@ -114,7 +124,8 @@ Ajan seçilen her dil için `app-store/metinler.md` dosyasına aşağıdaki tabl
 | Telif hakkı (Copyright) | zorunlu | Yıl ve hak sahibi: "2026 Şirket Adı" ya da "2026 Ad Soyad". |
 
 Yazarken:
-- Uygulamada olmayan özellik, sahte puan, "milyonlarca oyuncu" gibi doğrulanmamış rakam yok.
+- Uygulamada olmayan özellik, sahte puan, "milyonlarca oyuncu" gibi doğrulanmamış rakam yok. Aynısı görseller için de geçerli:
+  "Editors' Choice", "1M+ indirme", "4,8 yıldız" gibi kazanılmamış rozetler hem 2.3 ihlali hem de kullanıcıların yorumda ilk yakaladığı şey.
 - Başka platform adı (Android, Google Play) geçmez.
 - Her dilde ayrı yazılır, birebir çeviri değil: o dilde insanların aradığı kelimeler kullanılır.
 - Anahtar kelimeleri seçerken önce kullanıcıya 15-20 adaylık bir liste göster, sonra sınırın içine sığdır.
@@ -137,7 +148,7 @@ güvenlisi iki seti de hazırlamak:
 Yatay uygulamada aynı ölçüler yer değiştirir. Biçim PNG ya da JPEG, saydamlık (alfa kanalı) olmaz. Bir iPhone 17 Pro'nun kendi
 ekran görüntüsü (1206 x 2622) orta ekran setine doğrudan uyar.
 
-**Kaç tane ve hangi sırayla.** Her dil için her cihaz seti için 1 ile 10 arası görsel. Arama sonuçlarında ilk görseller görünür; asıl satış onlarda:
+**Kaç tane ve hangi sırayla.** Her dil ve her cihaz seti için 1 ile 10 arası görsel. Set doluysa yenilerini yüklemeden önce eskileri sil. Arama sonuçlarında ilk görseller görünür; asıl satış onlarda:
 1. Uygulamanın en güçlü anı, tek bakışta ne olduğu anlaşılsın.
 2. Ana kullanım ya da oyunun temel döngüsü.
 3. Uygulamayı farklı kılan özellik.
@@ -204,7 +215,7 @@ otomatik oynar, ilk saniyeler her şeydir.
 
 İçerik kuralları: yalnız uygulamanın içinden alınmış görüntü; insan, el, telefonu tutan biri yok; oyunsa ara sahneden çok
 oynanış; belirli fiyat ve tarih yok; her yaşa uygun; kullanılan müziğin hakkı uygulama sahibinde olmalı. Seslendirme ve ekran yazısı serbest.
-Yüklenen video işlenirken 24 saate kadar bekleyebilir.
+Yüklenen video işlenirken 24 saate kadar bekleyebilir ve işleme bitmeden sürüm incelemeye eklenemez. Videoyu gönderimden önce erken yükle.
 
 **Senaryo (15-30 sn).** Ajan önce `app-store/video/senaryo.md` yazar:
 
@@ -260,6 +271,13 @@ Sık görülen SDK'ların topladıkları: reklam SDK'ları (cihaz kimliği, rekl
 kullanıcı kimliği), giriş servisleri (e-posta, ad). Kesin liste için her SDK'nın kendi "App Store privacy" sayfasına bak.
 Hiç veri toplamıyorsa bunu da açıkça yaz: App Privacy'de "Data Not Collected" seçilir.
 
+**Reklam varsa ayrıca:**
+- `app-ads.txt` dosyası, mağaza kaydındaki pazarlama adresinin (Marketing URL; yoksa destek adresinin) alan adının kökünde durur ve reklam ağının panelinde
+  doğrulanır; doğrulanmazsa reklam geliri kısılır.
+- Avrupa, İngiltere ve İsviçre kullanıcıları için reklam ağının onay penceresi (ör. Google UMP) kurulur.
+- Reklam ağının istediği `SKAdNetworkItems` listesi `Info.plist`'e eklenir.
+- Onay ve takip izni pencereleri reddedilse de uygulama aynı çalışır; bu, inceleme notunda da yazılır.
+
 **2. Gizlilik politikası.** Veri tablosundan seçilen dillerde sade bir sayfa yaz (`app-store/gizlilik-politikasi.md` ve
 `.html`). İçinde: hangi veri, neden, kimlerle paylaşılıyor (SDK adlarıyla), ne kadar saklanıyor, kullanıcı nasıl sildirir,
 çocuklar, iletişim e-postası, son güncelleme tarihi. Sayfa herkese açık bir adreste durmalı: kendi siteniz, GitHub Pages ya da
@@ -291,7 +309,9 @@ sınırı red ya da yayından kaldırma sebebidir.
 **Kategori.** Bir ana, bir yardımcı kategori. Oyunsa ana kategori "Games" ve altında tür (Action, Strategy, Casual...).
 
 **Fiyat ve ülkeler.** Ücretsiz ya da bir fiyat seviyesi; satışın yapılacağı ülkeler. Ücretli uygulama ve satın alma için Paid
-Apps Agreement şart (Adım 7).
+Apps Agreement şart (Adım 7). Oyunlar Çin anakarasında devletin verdiği oyun lisansı olmadan yayınlanamaz; lisans yoksa ülke
+listesinden Çin çıkarılır. Mağaza sayfasının ana dili hedef kitleye göre seçilir; çok ülkeye açılacaksa İngilizce ana dil,
+diğerleri yerelleştirme olarak eklenir.
 
 **Avrupa Birliği.** Her geliştirici hesabı AB Dijital Hizmetler Yasası için durumunu beyan etmek zorunda. Tüccar (trader) olan; adres, telefon ve e-posta verir (doğrulama kodlarıyla), bir belge yükler ve bu bilgiler 27 AB ülkesinde ürün sayfasında herkese görünür. Tüccar olmayan, Business > Agreements > Compliance bölümünde "This is not a trader account" seçer. Durumu girilmemiş uygulamalar 17 Şubat 2025'ten beri AB mağazasından kaldırılıyor. Hangi durumun size uyduğu hukuki bir karar; ajan seçmez, kullanıcıya sorar.
 
@@ -353,12 +373,16 @@ standart EULA linki açıklamanın sonuna eklenir ya da uygulamaya özel EULA Ap
 
 **7. Kod tarafı.** Satın almayı StoreKit 2 ya da RevenueCat gibi bir altyapıyla kur; motor eklentisi kullanılıyorsa (Godot,
 Unity, Expo) onun belgesine uy. Satın alma doğrulanmadan premium açılmasın, uygulama yeniden açılınca abonelik durumu kontrol edilsin.
+Satın alınan şey (altın, kilit açma) kullanıcının kaydına yazıldıktan sonra işlem bitirilir (finish); önce bitirilirse uygulama
+kapanınca satın alma kaybolur. Ürünler mağazadan yüklenemezse satın alma kartları gizlenir, boş ya da fiyatsız düğme gösterilmez.
 
 **8. Test.** Önce Xcode'daki StoreKit Configuration dosyasıyla yerel test, sonra cihazda sandbox hesabıyla (iPhone Ayarlar >
 Geliştirici > Sandbox hesabı), sonra TestFlight. TestFlight'taki satın almalar ücret almaz.
 
 **9. İlk gönderim.** İlk satın alma ürünleri ve ilk abonelik bir uygulama sürümüyle birlikte incelemeye gönderilir: sürüm
-sayfasında "In-App Purchases and Subscriptions" bölümünden ürünleri seç.
+sayfasında "In-App Purchases and Subscriptions" bölümünden ürünleri seç. İlk ürünler App Store Connect API ile gönderime
+eklenemeyebiliyor; o durumda kullanıcı her ürünün sayfasında web'den ekler. Gönderim geri çekilirse ürünler "Developer Rejected"
+görünür; bu normaldir, bir sonraki gönderimde yeniden eklenir.
 
 ---
 
@@ -381,17 +405,28 @@ Gönderimden önce hepsini tek tek kontrol et:
 | 5.1.1(v) Hesap silme | Hesap açılabiliyor ama uygulamanın içinden silinemiyor | Ayarlara "Hesabımı sil" ekle, verileri gerçekten sil. Dondurmak yetmez. |
 | 5.1.2 Takip | İzin almadan reklam kimliği ya da uygulamalar arası takip | App Tracking Transparency izni iste, izin yoksa takip etme. |
 
-**İnceleme notu şablonu** (`app-store/inceleme-notu.md`, App Store Connect'te "App Review Information" alanına):
+**İnceleme notu.** Apple yeni uygulamalarda çoğu zaman gönderimi bekletip altı soruluk bir bilgi isteği gönderiyor
+(kural 2.1, "Information Needed"). Bu altı soruyu baştan cevaplayan not bu turu atlatır. Not `app-store/inceleme-notu.md`
+dosyasına yazılır, App Store Connect'te "App Review Information" bölümündeki notlar alanına girer:
 
 ```text
-Merhaba, [uygulama adı] [bir cümle: ne işe yarar].
+1. RECORDING: A screen recording is attached (walkthrough.mp4). It was captured on a physical iPhone running this exact build. It shows [launch, main screens, the purchase flow in sandbox].
 
-Giriş: [Hesap gerekmez] ya da [Demo hesap: kullanıcı adı / şifre]
-Ana özellik: [ilk ekrandan hangi adımlarla ulaşılır]
-Uygulama içi satın alma: [Ayarlar > Premium yolu, sandbox ile denenebilir]
-Özel donanım ya da konum: [gerekmez / ne gerekir]
-İletişim: [e-posta]
+2. PURPOSE AND AUDIENCE: [App name] is a [what it is] for [who]. [What the user does in two sentences.]
+
+3. HOW TO ACCESS: [No account needed / Demo account: user / password]. [Step by step path to every main feature. For games: how to pass each step the reviewer could get stuck on, including codes and puzzle answers.]
+PAID CONTENT: [Where the store is, what each product gives, where Restore Purchases, Terms and Privacy links are.]
+
+4. EXTERNAL SERVICES: [Every SDK and service: ads, analytics, payments, backend, AI. Consent and tracking prompts, and that the app works the same if they are denied.]
+
+5. REGIONAL DIFFERENCES: [The features are the same in all regions / what differs and why.]
+
+6. THIRD-PARTY MATERIAL: [Who made the content; licenses for fonts, music, models. Regulated industry or gambling: none / details.]
 ```
+
+**Ek (isteğe bağlı, önerilir):** Notun yanına en çok bir dosya eklenebilir. Ek yoksa 1. madde "A screen recording can be sent on
+request." olarak yazılır. En işe yarayan ek, incelenecek build'in gerçek iPhone'da çekilmiş ekran kaydı:
+açılıştan başlar, ana özellikleri ve sandbox satın almayı gösterir; bildirim çubuğu ve kilit ekranı kesilir, H.264 MP4 olur.
 
 İnceleme notu en çok 4.000 bayt, İngilizce yazılır. Demo hesabın süresi dolmamalı. Aynı bölümde incelemecinin ulaşabileceği
 kişinin adı, soyadı, e-postası ve uluslararası biçimde telefon numarası da zorunlu; bunları kullanıcıdan al. Giriş SMS kodu ya
@@ -418,7 +453,13 @@ xcodebuild -exportArchive -archivePath build/Uygulama.xcarchive \
 - **Expo:** `eas build -p ios --profile production` ve `eas submit -p ios`.
 
 Yüklenen build birkaç dakika ile yarım saat arasında işlenir, sonra App Store Connect'te görünür. İşleme sırasında Apple
-sorun bulursa geliştirici hesabının e-postasına yazar; App Store Connect sayfası sebebi her zaman göstermez.
+sorun bulursa geliştirici hesabının e-postasına yazar; App Store Connect sayfası sebebi göstermeyebilir. Build listede geçerli
+görünse bile birkaç dakika sonra "Invalid Binary" olabilir (ör. gizlilik bildiriminde takip açık ama alan adı listesi boş:
+ITMS-91064). Yükledikten sonra kullanıcı o e-posta kutusuna bakar; ajan bunu kullanıcıya hatırlatır.
+
+**İsteğe bağlı: ajana yükleme yetkisi.** Kullanıcı App Store Connect > Users and Access > Integrations bölümünden "App Manager"
+rolünde bir App Store Connect API anahtarı oluşturup anahtar dosyasını (`.p8`), Key ID'yi ve Issuer ID'yi ajana verirse, ajan metinleri, ekran görüntülerini, videoyu ve inceleme
+notunu kendisi yükleyebilir. Bu üçü gizlidir: repoya girmez, anahtar dosyası `.gitignore`'a eklenir.
 
 **2. TestFlight.** İç test: App Store Connect ekibinden en çok 100 kişi, inceleme yok. Dış test: davet ya da herkese açık
 linkle en çok 10.000 kişi; ilk dış build Apple incelemesinden geçer. TestFlight build'leri 90 gün sonra süresi dolar.
@@ -429,11 +470,17 @@ inceleme notu, yaş sınırı, gizlilik. Yayın seçeneği: onaydan sonra kendil
 Güncellemelerde istenirse kademeli yayın (phased release, ilk sürümde yok): güncelleme 7 günde yüzde 1, 2, 5, 10, 20, 50 ve 100 diye otomatik güncellemesi açık
 kullanıcılara açılır; toplam 30 güne kadar durdurulabilir, istenince herkese açılır.
 
-**4. Gönder.** "Add for Review" ve "Submit for Review" düğmelerine kullanıcı basar. İnceleme çoğu zaman bir iki gün sürer.
+**4. Gönder.** "Add for Review" ve "Submit for Review" düğmelerine kullanıcı basar. İnceleme çoğu zaman bir iki gün sürer, ama
+ilk gönderimlerde ve yoğun dönemlerde bir haftayı geçtiği de oluyor; çıkış tarihi bu payla planlanır.
 
 **5. Red gelirse.** Sebep App Store Connect'te mesaj olarak gelir. Ajan mesajı okuyup ilgili kuralı bulur, düzeltmeyi yapar,
 cevabı İngilizce ve kısa yazar; düzeltme kodda ise yeni build yüklenir. Sadece metadata sorunu ise build değişmeden düzeltilip
-yeniden gönderilir.
+yeniden gönderilir. Mesaj red değil yalnız bilgi isteğiyse ("Information Needed") build değiştirilmez, mesaja cevap yazılır.
+Yeniden gönderim sırası: yeni build'i sürüme bağla, sürüm sayfasında "Update Review", sonra gönderim
+sayfasında "Resubmit to App Review".
+
+**6. İncelemedeki sürümü değiştirmek.** İnceleme beklerken yeni bir build bağlamak gerekirse gönderim geri çekilir, yeni build
+bağlanır, sonra yeniden gönderilir. Geri çekmek sıradaki yeri sıfırlayabilir; küçük bir düzeltme için gerekip gerekmediğini tart.
 
 ---
 
@@ -448,7 +495,9 @@ TEKNİK
 [ ] Yalnız kullanılan izinler var, her izin metni açık
 [ ] Şifreleme beyanı (ITSAppUsesNonExemptEncryption) doğru
 [ ] PrivacyInfo.xcprivacy var, SDK'ların gizlilik bildirimleri dahil
-[ ] Güncel Xcode ve iOS SDK ile derlendi, gerçek cihazda baştan sona denendi
+[ ] Güncel Xcode ve iOS SDK ile derlendi
+[ ] TestFlight'taki build'in kendisi gerçek iPhone'da baştan sona denendi (kullanıcı; mümkünse iPad'de de)
+[ ] Ağ yokken ya da yavaşken açılış ekranında takılmıyor
 
 MAĞAZA
 [ ] Her dilde ad, alt başlık, anahtar kelime, tanıtım metni, açıklama sınırların içinde
@@ -461,7 +510,8 @@ MAĞAZA
 GİZLİLİK
 [ ] Veri tablosu koddaki gerçek davranışla aynı
 [ ] App Privacy cevapları veri tablosuyla aynı
-[ ] Takip varsa ATT izni isteniyor
+[ ] Takip varsa ATT izni isteniyor, reddedilince uygulama aynı çalışıyor
+[ ] Reklam varsa app-ads.txt doğrulandı, AB onay penceresi ve SKAdNetworkItems var
 [ ] Hesap varsa uygulamanın içinden silinebiliyor
 
 SATIN ALMA (varsa)
@@ -472,10 +522,14 @@ SATIN ALMA (varsa)
 [ ] Ürünler sürüm sayfasında seçildi
 
 GÖNDERİM
-[ ] İnceleme notu ve gerekiyorsa demo hesap yazıldı
+[ ] İnceleme notu altı maddeyle yazıldı, gerekiyorsa demo hesap ve takılınacak yerlerin çözümü var
+[ ] Gerçek iPhone'da çekilmiş ekran kaydı nota eklendi (önerilir; yoksa 1. madde ona göre yazıldı)
+[ ] İnceleme iletişim kişisi (ad, e-posta, telefon) girildi
+[ ] Tanıtım videosunun işlenmesi bitti
 [ ] Build sürüm sayfasına bağlandı
 [ ] Yayın seçeneği (otomatik, elle, tarihli, kademeli) seçildi
 [ ] "Submit for Review" (kullanıcı basar)
+[ ] Yüklemeden sonra geliştirici hesabının e-postasında "Invalid Binary" ya da "Action needed" yok (kullanıcı bakar)
 ```
 
 ---
@@ -529,7 +583,7 @@ APP-STORE-YAYIN.md "Adım 7"yi uygula. Ürün kimliklerini, abonelik grubunu, fi
 **8. İnceleme notları ve son kontrol**
 
 ```text
-APP-STORE-YAYIN.md "Adım 8" ve "Adım 9"u uygula. App Review için inceleme notunu yaz, sık red sebeplerine karşı uygulamayı tek tek kontrol et, sonra app-store/KONTROL.md listesini doldur. Eksik kalanları ve benim yapmam gereken adımları en üste yaz.
+APP-STORE-YAYIN.md "Adım 8" ve "Adım 9"u uygula. App Review için altı maddelik inceleme notunu yaz, sık red sebeplerine karşı uygulamayı tek tek kontrol et, sonra app-store/KONTROL.md listesini doldur. Eksik kalanları ve benim yapmam gereken adımları en üste yaz.
 ```
 
 ---
