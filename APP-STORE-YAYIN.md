@@ -67,7 +67,9 @@ Cevapları `app-store/bilgiler.md` dosyasına yaz. Sonraki adımlar bu dosyadan 
 Ajan bu maddeleri projede kontrol eder, eksikleri `app-store/teknik.md` dosyasına yazar.
 
 - **Paket kimliği (bundle id):** `com.sirketadi.uygulamaadi` biçiminde, uygulama boyunca değişmez. App Store Connect'te uygulama
-  kaydı bu kimlikle açılır (My Apps > + > New App). Kaydı kullanıcı açar; ajan hangi alanlara ne yazılacağını söyler.
+  kaydı bu kimlikle açılır (My Apps > + > New App). Kaydı kullanıcı açar; ajan hangi alanlara ne yazılacağını söyler. Uygulama kaydı
+  App Store Connect API ile açılamaz (yalnız web), ama paket kimliği API anahtarıyla önceden kaydedilebilir (`POST /v1/bundleIds`);
+  böylece New App formunda kimlik listede hazır görünür. Build yükleme de kayıt açılmadan yapılamaz.
 - **Sürüm ve build:** Sürüm (`CFBundleShortVersionString`, ör. 1.0.0) kullanıcıya görünür. Build numarası
   (`CFBundleVersion`) her yüklemede bir öncekinden büyük olmalı.
 - **Simge:** 1024 x 1024 PNG, saydamlık yok, köşeleri yuvarlatılmamış (Apple kendisi yuvarlar). Simgede ekran görüntüsü ya da
@@ -101,7 +103,7 @@ Ajan bu maddeleri projede kontrol eder, eksikleri `app-store/teknik.md` dosyası
 | Swift / SwiftUI | Hepsi Xcode projesinde; `Info.plist` ve `PrivacyInfo.xcprivacy` projeye eklenir. |
 | Expo / React Native | Ayarlar `app.json` / `app.config` içinde (`ios.bundleIdentifier`, `ios.buildNumber`, `ios.infoPlist`, `ios.privacyManifests`). Build ve gönderim EAS ile. Yerelde Xcode ile arşivleniyorsa önce `npx expo prebuild --clean`; eski `ios/` klasörü yeni eklenen modülleri içermez. |
 | Flutter | `ios/Runner/Info.plist`, sürüm `pubspec.yaml` içinde; `flutter build ipa`. |
-| Godot 4 | iOS dışa aktarma ayarında Team ID boşsa dışa aktarma reddedilir. `privacy/tracking_enabled` açık ama takip alan adı listesi boşsa Apple build'i "Invalid tracking information" (ITMS-91064) ile geri çevirir; takip yoksa kapalı tut. UserDefaults için sebep kodu CA92.1. Godot oyunları iOS Simulator'da çalışmayabilir, testi gerçek iPhone'da yap. |
+| Godot 4 | iOS dışa aktarma ayarında Team ID boşsa dışa aktarma reddedilir. `privacy/tracking_enabled` açık ama takip alan adı listesi boşsa Apple build'i "Invalid tracking information" (ITMS-91064) ile geri çevirir; takip yoksa kapalı tut. UserDefaults için sebep kodu CA92.1 (`privacy/user_defaults_access_reasons=4`). Şifreleme beyanı ve 120 Hz anahtarı `application/additional_plist_content` ile eklenir: `<key>ITSAppUsesNonExemptEncryption</key><false/><key>CADisableMinimumFrameDurationOnPhone</key><true/>` (ikincisi olmadan ProMotion iPhone'larda oyun 60 FPS'te kalır). Uygulama simgesi proje simgesinden (`config/icon`, 1024 x 1024 PNG) üretilir. Godot oyunları iOS Simulator'da çalışmayabilir, testi gerçek iPhone'da yap; bu yüzden ekran görüntüsünü Simulator yerine oyunun kendisi çizer (Adım 3). |
 | Unity | Xcode projesi olarak dışa aktarılır, ayarlar Player Settings > iOS ve Xcode'da. |
 
 ---
@@ -168,6 +170,9 @@ xcrun simctl io booted screenshot app-store/ekran/ham/01.png
 - Uygulamada istenen ekrana gitmek: ajan ekrana dokunamıyorsa kullanıcıdan o ekranı açmasını iste ve sonra görüntüyü al;
   ya da yalnız test için bir başlangıç parametresi ekle (ör. `-ekran magaza`) ve uygulama doğrudan o ekranla açılsın. Bu parametre
   mağaza build'inde çalışmamalı. XCUITest ya da Maestro gibi bir arayüz testi aracı kuruluysa onunla gezilir.
+- Oyun motorunda (Godot, Unity) ve Simulator'ın açamadığı uygulamada: oyun, istenen ölçüdeki bir ekran dışı görünüme (Godot'ta
+  `SubViewport`, boyu 1290 x 2796) çizdirilip o görünümün karesi kaydedilir. Pencereyi büyütmek işe yaramaz: işletim sistemi pencereyi
+  ekran boyuna kırpar ve görüntü 1290 x 1018 gibi yanlış bir ölçüde çıkar. Çıktının ölçüsünü her seferinde ölç.
 - Gerçek iPhone'da: ekran görüntüsü al (yan tuş + ses açma), fotoğrafları Mac'e aktar. Cihazın ölçüsü Apple'ın istediğiyle aynı
   değilse görüntü aşağıdaki çerçevenin içine ölçeklenerek yerleştirilir.
 
