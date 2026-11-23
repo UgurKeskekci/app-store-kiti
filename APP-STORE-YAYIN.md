@@ -11,7 +11,8 @@ Ajan önce size birkaç soru soracak, sonra App Store'a göndermek için gereken
 mağaza metinleri, ekran görüntüleri, tanıtım videosu, gizlilik politikası, App Privacy cevapları, abonelik ayarları,
 inceleme notları ve son kontrol listesi. Apple hesabına giriş, ödeme ve "Gönder" düğmesi sizde kalır.
 
-Bu dosyadaki ölçüler ve kurallar 22 Kasım 2026 itibarıyla Apple'ın kendi sayfalarından kontrol edildi. Apple kuralları değişebilir;
+Bu dosyadaki ölçüler ve kurallar 22 Kasım 2026 itibarıyla Apple'ın kendi sayfalarından kontrol edildi; 23 Kasım 2026'da gerçek bir oyunun
+App Store'a gönderiminde çıkan derslerle güncellendi. Apple kuralları değişebilir;
 ajan emin olmadığı her sayıyı aşağıdaki kaynak linklerinden yeniden kontrol eder.
 
 ---
@@ -114,7 +115,7 @@ Ajan seçilen her dil için `app-store/metinler.md` dosyasına aşağıdaki tabl
 
 | Alan | Sınır | Nasıl yazılır |
 | --- | --- | --- |
-| Ad (App Name) | 2-30 karakter | Akılda kalan ad, gerekirse yanında tek bir anahtar kelime: "Squad Surge: Köprü Savunması". Fiyat, marka ve popüler uygulama adı yok (kural 2.3.7). |
+| Ad (App Name) | 2-30 karakter | Akılda kalan ad, gerekirse yanında tek bir anahtar kelime: "Kule Koşusu: Köprü Savunması". Fiyat, marka ve popüler uygulama adı yok (kural 2.3.7). |
 | Alt başlık (Subtitle) | 30 karakter | Uygulamanın ne yaptığını tek cümlede söyler. Aramada ağırlığı var; addaki kelimeleri tekrar etme. |
 | Anahtar kelimeler | 100 bayt | Virgülle ayrılır, virgülden sonra boşluk bırakma. Sınır karakter değil bayt: ş, ğ, ı, ö, ü, ç gibi harfler 2 bayt sayılır. Addaki ve alt başlıktaki kelimeleri tekrar yazma, şirket adını yazma, tekil ve çoğulu birlikte yazma, başka uygulama ve şirket adı yazma. |
 | Tanıtım metni (Promotional Text) | 170 karakter | Açıklamanın üstünde görünür, yeni sürüm göndermeden değiştirilebilir: kampanya, yeni bölüm, etkinlik. |
@@ -136,19 +137,22 @@ Yazarken:
 
 ## Adım 3: Ekran görüntüleri
 
-**Ölçüler.** Uygulama iPhone'da çalışıyorsa en az bir iPhone seti zorunlu; Apple bu sette küçük ekranlar için büyük ekranın
-görsellerini kendisi küçültür. Apple'ın ölçü sayfası hangi iPhone setinin zorunlu olduğunu iki yerde farklı söylüyor; en
-güvenlisi iki seti de hazırlamak:
+**Ölçüler.** Uygulama iPhone'da çalışıyorsa büyük ekran seti (6,9 inç) zorunlu ve yeterli: gerçek gönderimde yalnız bu set
+yüklendi ve kabul edildi, orta ekran sekmesinde "Using Existing Assets" yazıyordu, yani küçük iPhone'lar büyük setten
+ölçekleniyor. Orta ekran seti isteğe bağlı; ama bir kez yüklendiyse o cihazlarda o görünür. Tasarımı değiştirince eski orta seti
+ya yenile ya da sil, yoksa o cihazlarda eski tasarım kalır.
 
 | Set | Kabul edilen dikey ölçüler (piksel) | Durum |
 | --- | --- | --- |
-| iPhone, Dynamic Island, büyük ekran (Pro Max, Plus, Air) | 1320 x 2868, 1290 x 2796, 1260 x 2736 | hazırla |
-| iPhone, Dynamic Island, orta ekran (Pro ve standart) | 1206 x 2622, 1179 x 2556 | hazırla |
+| iPhone, Dynamic Island, büyük ekran (Pro Max, Plus, Air) | 1320 x 2868, 1290 x 2796, 1260 x 2736 | zorunlu, yeterli |
+| iPhone, Dynamic Island, orta ekran (Pro ve standart) | 1206 x 2622, 1179 x 2556 | isteğe bağlı |
 | iPhone, Face ID, büyük ekran (eski Max modelleri) | 1284 x 2778, 1242 x 2688 | isteğe bağlı |
 | iPad 13 inç (uygulama iPad'de çalışıyorsa zorunlu) | 2064 x 2752, 2048 x 2732 | duruma göre |
 
 Yatay uygulamada aynı ölçüler yer değiştirir. Biçim PNG ya da JPEG, saydamlık (alfa kanalı) olmaz. Bir iPhone 17 Pro'nun kendi
-ekran görüntüsü (1206 x 2622) orta ekran setine doğrudan uyar.
+ekran görüntüsü (1206 x 2622) orta ekran setine doğrudan uyar. Uygulama yalnız iPhone'daysa iPad, Apple Watch ve diğer cihaz
+sekmeleri yine görünür; boş kalmaları gönderimi engellemez. Arama sonuçları için yeni yatay başlık görseli de isteğe bağlı.
+Birden çok dilde her dil için ayrı set yüklenir; bir dilin seti yoksa ne gösterildiğini Apple'ın sayfasından kontrol et.
 
 **Kaç tane ve hangi sırayla.** Her dil ve her cihaz seti için 1 ile 10 arası görsel. Set doluysa yenilerini yüklemeden önce eskileri sil. Arama sonuçlarında ilk görseller görünür; asıl satış onlarda:
 1. Uygulamanın en güçlü anı, tek bakışta ne olduğu anlaşılsın.
@@ -176,10 +180,20 @@ xcrun simctl io booted screenshot app-store/ekran/ham/01.png
 - Gerçek iPhone'da: ekran görüntüsü al (yan tuş + ses açma), fotoğrafları Mac'e aktar. Cihazın ölçüsü Apple'ın istediğiyle aynı
   değilse görüntü aşağıdaki çerçevenin içine ölçeklenerek yerleştirilir.
 
-**Görseli tasarla.** Ham ekranın üstüne kısa bir başlık bandı koymak en yaygın ve en işe yarayan düzen:
-- Üstte 2-5 kelimelik başlık, büyük ve kalın, uygulamanın renginde zemin.
-- Altta uygulamanın gerçek ekranı, hafif yuvarlatılmış köşe, kenarlarda nefes payı.
-- Bütün görsellerde aynı yazı tipi, aynı renk, aynı düzen.
+**Görseli tasarla.** Üç yaygın düzen var; kullanıcıya örnekle göster, birini seçsin:
+- **Başlık bandı:** üstte 2-5 kelimelik başlık, uygulamanın renginde zemin; altta gerçek ekran, hafif yuvarlatılmış köşe.
+- **Telefon çerçevesi:** iki satırlık kanca başlık (ikinci satır vurgu renginde), ortada telefon çerçevesinin içinde gerçek ekran,
+  arka planda aynı karenin bulanık hali, yanlarda uygulamanın kendi öğelerinden küçük etiketler. Oyunlarda canlı durur.
+- **Bantsız tam ekran:** görsel uygulamanın kendi karesi, üstünde yalnız kısa bir başlık. Oyunun kendisi zaten güçlüyse en sadesi.
+- Hangisi seçilirse seçilsin bütün görsellerde aynı yazı tipi, aynı renk, aynı düzen.
+- Telefon çerçevesi kullanılacaksa ekran cihazın güvenli alanıyla (safe area) çekilmiş olmalı. Oyun motorunda ya da masaüstünde
+  alınan kare bu payı taşımaz ve çerçevedeki Dynamic Island üst çubuğun üstüne biner. Çözüm: yalnız test için bir başlangıç
+  parametresiyle üst ve alt güvenli alan payını iPhone'daki kadar zorlamak (1170 genişlikte üstte yaklaşık 190, altta yaklaşık
+  106 birim).
+- Yan etiketler uygulamanın kendi öğelerinden yapılırsa (+1, x2, altın simgesi, yıldız) her dilde aynı kalır, çeviri gerekmez.
+- Çok dilli başlıkta yazı tipinin o alfabeyi taşıdığını kontrol et (ör. `fontTools` ile karakter haritası): Latin yazı
+  tiplerinin çoğunda Kiril, Çince-Japonca-Korece ve Arap harfi yok. Arapça başlık sağdan sola ve harf birleştirmeyle yazılır
+  (Pillow'da `raqm`, `direction="rtl"`), sağa hizalanır; seçilen Arapça yazı tipinde 0-9 rakamları ve + işareti de olmalı.
 - Sahte arayüz ve uygulamada olmayan ekran yok. Açılış ekranı ya da giriş ekranı satış görseli olmaz; uygulama kullanılırken görünmeli (kural 2.3.3).
 
 Ajan bunu kodla üretir: her görsel için bir HTML sayfası (tam piksel ölçüsünde) yazar ve tarayıcıyla PNG'ye çevirir, ya da
@@ -204,6 +218,10 @@ Bu uygulamanın ekran görüntüleri için her görsele 2-5 kelimelik bir başl�
 
 Tanıtım videosu zorunlu değil ama oyunlarda ve görsel uygulamalarda indirmeyi belirgin şekilde etkiler. Mağazada sessiz ve
 otomatik oynar, ilk saniyeler her şeydir.
+
+**Önce karar: konacak mı?** Telefonun ekran kaydından kesilip yapılan video ürün sayfasında amatör durur; gerçek gönderimde bu
+yüzden kaldırıldı. Ya temiz, kurgulanmış bir oynanışla yapılır ya da hiç konmaz: videosuz sayfa, kötü videolu sayfadan iyidir.
+Telefon kaydının asıl yeri inceleme ekidir (Adım 8).
 
 **Kurallar ve ölçüler.** 
 
@@ -242,6 +260,9 @@ KAYIT=$!; sleep 35; kill -INT $KAYIT; wait $KAYIT
 ```
 
 Gerçek iPhone'da: Mac'te QuickTime > Yeni Film Kaydı > kamera olarak iPhone'u seç, ya da iPhone'un kendi ekran kaydı.
+iPhone'un ekran kaydı oyunun sesini almayabilir (ses izi var ama boş); sesi ölçmeden kullanma. Kayıt HEVC ve büyüktür
+(2 dakika yaklaşık 250 MB). Sahne geçişleri yarım saniyelik koyu kareler bırakabilir; kesim noktalarını her karenin
+parlaklığını ölçerek seç.
 
 **Apple'ın ölçüsüne çevir** (ffmpeg). Örnek, dikey iPhone videosu için:
 
@@ -306,7 +327,12 @@ açık bir cümle olmalı. Kullanılmayan izni ekleme. İzni kullanıcı o özel
 
 ## Adım 6: Yaş sınırı, kategori, fiyat, ülkeler
 
-**Yaş sınırı.** Apple Temmuz 2025'te yaş sınırlarını 4+, 9+, 13+, 16+ ve 18+ olarak yeniledi ve ankete yeni sorular ekledi: uygulama içi ebeveyn denetimi, yaş doğrulama, yetenekler (kullanıcı içeriği, mesajlaşma, reklam), sağlık ve esenlik konuları, şiddet temaları, ganimet kutusu ve kumar benzeri mekanik. Anketi yeni sorularla cevaplamamış uygulamaların güncellemesi gönderimde durdurulur. Ajan uygulamayı tarar ve her soruya önerdiği cevabı gerekçesiyle `app-store/yas-siniri.md`
+**Yaş sınırı.** Apple Temmuz 2025'te yaş sınırlarını 4+, 9+, 13+, 16+ ve 18+ olarak yeniledi ve ankete yeni sorular ekledi: uygulama içi ebeveyn denetimi, yaş doğrulama, yetenekler (kullanıcı içeriği, mesajlaşma, reklam), sağlık ve esenlik konuları, şiddet temaları, ganimet kutusu ve kumar benzeri mekanik. Anketi yeni sorularla cevaplamamış uygulamaların güncellemesi gönderimde durdurulur.
+Kasım 2026'da iki soru daha geldi: konum paylaşımı ve tanışma/ilişki. Yeni uygulamada ikisi boş gelir ve hemen cevaplanmalı;
+mevcut uygulamalar için son tarih 15 Ocak 2027. Bu uyarı API'de değil sürüm sayfasının üstünde görünür. API ile doldurulursa
+ikisi de evet/hayır (boolean) alanıdır (`sharedLocation`, `datingAndRelationships`); metin değeri gönderilirse 409 hatası döner.
+Bütün kaydı baştan kuran bir betik sonradan yeniden çalıştırılırsa elle düzeltilmiş yaş cevaplarını ezer; metin güncellemesi
+için yalnız metne dokunan ayrı bir adım kullan. Ajan uygulamayı tarar ve her soruya önerdiği cevabı gerekçesiyle `app-store/yas-siniri.md`
 dosyasına yazar: şiddet (çizgi film tarzı ya da gerçekçi), korku, kumar ya da kumara benzer mekanik (ör. ganimet kutusu),
 kullanıcıların birbirine mesaj atması ya da içerik paylaşması, sınırsız web erişimi, reklam. Cevaplar dürüst verilir; yanlış yaş
 sınırı red ya da yayından kaldırma sebebidir.
@@ -315,8 +341,11 @@ sınırı red ya da yayından kaldırma sebebidir.
 
 **Fiyat ve ülkeler.** Ücretsiz ya da bir fiyat seviyesi; satışın yapılacağı ülkeler. Ücretli uygulama ve satın alma için Paid
 Apps Agreement şart (Adım 7). Oyunlar Çin anakarasında devletin verdiği oyun lisansı olmadan yayınlanamaz; lisans yoksa ülke
-listesinden Çin çıkarılır. Mağaza sayfasının ana dili hedef kitleye göre seçilir; çok ülkeye açılacaksa İngilizce ana dil,
-diğerleri yerelleştirme olarak eklenir.
+listesinden Çin çıkarılır (Çin çıkarıldıysa sürüm sayfasındaki Çin'e özel güvenlik ve yapay zeka beyanı uyarıları gönderimi
+engellemez). Mağaza sayfasının ana dili hedef kitleye göre seçilir; çok ülkeye açılacaksa İngilizce ana dil, diğerleri
+yerelleştirme olarak eklenir. Mağaza sayfası, uygulamanın arayüzünde olmayan dillerde de yerelleştirilebilir; o zaman her dilin
+açıklamasına uygulamanın gerçekte hangi dillerde olduğu yazılır (ör. "Spielsprache: Englisch und Türkisch"), yoksa kullanıcı
+kendi dilinde arayüz bekler.
 
 **Avrupa Birliği.** Her geliştirici hesabı AB Dijital Hizmetler Yasası için durumunu beyan etmek zorunda. Tüccar (trader) olan; adres, telefon ve e-posta verir (doğrulama kodlarıyla), bir belge yükler ve bu bilgiler 27 AB ülkesinde ürün sayfasında herkese görünür. Tüccar olmayan, Business > Agreements > Compliance bölümünde "This is not a trader account" seçer. Durumu girilmemiş uygulamalar 17 Şubat 2025'ten beri AB mağazasından kaldırılıyor. Hangi durumun size uyduğu hukuki bir karar; ajan seçmez, kullanıcıya sorar.
 
@@ -429,9 +458,18 @@ PAID CONTENT: [Where the store is, what each product gives, where Restore Purcha
 6. THIRD-PARTY MATERIAL: [Who made the content; licenses for fonts, music, models. Regulated industry or gambling: none / details.]
 ```
 
-**Ek (isteğe bağlı, önerilir):** Notun yanına en çok bir dosya eklenebilir. Ek yoksa 1. madde "A screen recording can be sent on
-request." olarak yazılır. En işe yarayan ek, incelenecek build'in gerçek iPhone'da çekilmiş ekran kaydı:
-açılıştan başlar, ana özellikleri ve sandbox satın almayı gösterir; bildirim çubuğu ve kilit ekranı kesilir, H.264 MP4 olur.
+**Ek (varsayılan olarak koy):** Notun yanına en çok bir dosya eklenebilir; yenisini koymadan önce eskisi silinir. Yeni oyun ve
+uygulamalarda Apple çoğu zaman 2.1 "Information Needed" ile gerçek cihaz kaydı istiyor, bu yüzden kayıt baştan eklenir; "can be
+sent on request" yalnız son çare. En işe yarayan ek, incelenecek build'in gerçek iPhone'da çekilmiş ekran kaydı: açılıştan
+başlar, ana özellikleri ve sandbox satın almayı gösterir. Baştaki ve sondaki Denetim Merkezi, bildirim çubuğu ve kilit ekranı
+kareleri kesilir. iPhone kaydı büyük HEVC olduğu için H.264 MP4'e çevrilir; 720 piksel genişlik ve 30 fps yeter:
+
+```bash
+ffmpeg -ss 1.5 -to 129 -i kayit.MP4 -vf "scale=720:-2,fps=30" -c:v libx264 -crf 25 -pix_fmt yuv420p \
+  -c:a aac -b:a 128k -movflags +faststart app-store/inceleme-kaydi.mp4
+```
+
+(2 dakikalık kayıt yaklaşık 23 MB olur.) Notun 1. maddesi ekte sırayla ne göründüğünü sayar.
 
 İnceleme notu en çok 4.000 bayt, İngilizce yazılır. Demo hesabın süresi dolmamalı. Aynı bölümde incelemecinin ulaşabileceği
 kişinin adı, soyadı, e-postası ve uluslararası biçimde telefon numarası da zorunlu; bunları kullanıcıdan al. Giriş SMS kodu ya
@@ -466,6 +504,22 @@ ITMS-91064). Yükledikten sonra kullanıcı o e-posta kutusuna bakar; ajan bunu 
 rolünde bir App Store Connect API anahtarı oluşturup anahtar dosyasını (`.p8`), Key ID'yi ve Issuer ID'yi ajana verirse, ajan metinleri, ekran görüntülerini, videoyu ve inceleme
 notunu kendisi yükleyebilir. Bu üçü gizlidir: repoya girmez, anahtar dosyası `.gitignore`'a eklenir.
 
+API ile çalışırken bilinen tuzaklar:
+- **Dil eklemek iki kayıttır.** Ad, alt başlık ve gizlilik adresi uygulama bilgisinde (`appInfoLocalizations`); açıklama,
+  anahtar kelime, tanıtım metni, destek ve pazarlama adresi sürümde (`appStoreVersionLocalizations`). Uygulama bilgisine dil
+  eklenince Apple sürüm tarafını kendisi açar; ardından sürüm yereli POST edilirse 409 "already exists" döner. Doğru sıra: uygulama
+  bilgisine POST, sürüm yerellerini GET, sonra PATCH.
+- **Görsel yüklemek üç adımdır:** dosya adı ve boyutuyla kayıt (POST), dönen `uploadOperations` adreslerine dosyanın parçaları
+  (PUT), sonra `uploaded: true` ve md5 `sourceFileChecksum` ile onay (PATCH). `assetDeliveryState` COMPLETE olana kadar beklenir.
+  Görsel değiştirirken önce eskisi silinir.
+- **Video** aynı yolla yüklenir; önce dosya, sonra video işlemesi biter (birkaç dakika sürebilir). İnceleme eki
+  (`appStoreReviewAttachments`) inceleme bilgisine bağlanır.
+- **Build'i sürüme bağlamak** sürümün `build` ilişkisini güncellemektir; TestFlight'taki "neyi test et" metni dil başına yazılır.
+
+**Build ve sürüm numarası.** Görünen sürüm (`CFBundleShortVersionString`, ör. 1.0.0) mağazada görünür; build numarası
+(`CFBundleVersion`) her yüklemede artar. Godot 4'te ikisi iOS dışa aktarma ayarında `application/short_version` ve
+`application/version`; yalnız iPhone için `application/targeted_device_family=0` seçilir, yoksa iPad ekran görüntüleri de zorunlu olur.
+
 **2. TestFlight.** İç test: App Store Connect ekibinden en çok 100 kişi, inceleme yok. Dış test: davet ya da herkese açık
 linkle en çok 10.000 kişi; ilk dış build Apple incelemesinden geçer. TestFlight build'leri 90 gün sonra süresi dolar.
 Gerçek cihazda bir tam tur oynanmadan incelemeye gönderme.
@@ -475,7 +529,9 @@ inceleme notu, yaş sınırı, gizlilik. Yayın seçeneği: onaydan sonra kendil
 Güncellemelerde istenirse kademeli yayın (phased release, ilk sürümde yok): güncelleme 7 günde yüzde 1, 2, 5, 10, 20, 50 ve 100 diye otomatik güncellemesi açık
 kullanıcılara açılır; toplam 30 güne kadar durdurulabilir, istenince herkese açılır.
 
-**4. Gönder.** "Add for Review" ve "Submit for Review" düğmelerine kullanıcı basar. İnceleme çoğu zaman bir iki gün sürer, ama
+**4. Gönder.** Önce sürüm sayfası yenilenip baştan sona okunur: yeni anket soruları gibi uyarılar API'de değil sayfanın üstünde
+çıkar. Erişilebilirlik (App Accessibility) bölümü boş kalabilir, gönderimi engellemez. "Add for Review" ve "Submit for Review"
+düğmelerine kullanıcı basar. Gönderimden sonra sürüm "Prepare for Submission"dan "Waiting for Review"a geçer. İnceleme çoğu zaman bir iki gün sürer, ama
 ilk gönderimlerde ve yoğun dönemlerde bir haftayı geçtiği de oluyor; çıkış tarihi bu payla planlanır.
 
 **5. Red gelirse.** Sebep App Store Connect'te mesaj olarak gelir. Ajan mesajı okuyup ilgili kuralı bulur, düzeltmeyi yapar,
@@ -507,9 +563,11 @@ TEKNİK
 MAĞAZA
 [ ] Her dilde ad, alt başlık, anahtar kelime, tanıtım metni, açıklama sınırların içinde
 [ ] Ekran görüntüleri istenen ölçüde, ilk üçü en güçlü anlar, hepsi uygulamanın gerçek ekranı
+[ ] Eski tasarımdan kalan orta ekran seti yok (yenilendi ya da silindi)
+[ ] Mağaza dili arayüzde yoksa açıklamada uygulamanın gerçek dilleri yazıyor
 [ ] Tanıtım videosu (varsa) süre, ölçü ve kare hızı kurallarına uygun, kapak karesi seçili
 [ ] Destek adresi ve gizlilik politikası adresi açılıyor
-[ ] Kategori, yaş sınırı anketi, fiyat ve ülkeler seçildi
+[ ] Kategori, yaş sınırı anketi (konum paylaşımı ve tanışma soruları dahil), fiyat ve ülkeler seçildi
 [ ] AB'de satılacaksa tüccar (trader) durumu girildi
 
 GİZLİLİK
@@ -528,11 +586,12 @@ SATIN ALMA (varsa)
 
 GÖNDERİM
 [ ] İnceleme notu altı maddeyle yazıldı, gerekiyorsa demo hesap ve takılınacak yerlerin çözümü var
-[ ] Gerçek iPhone'da çekilmiş ekran kaydı nota eklendi (önerilir; yoksa 1. madde ona göre yazıldı)
+[ ] Gerçek iPhone'da çekilmiş ekran kaydı nota eklendi (H.264, Denetim Merkezi kareleri kesik)
 [ ] İnceleme iletişim kişisi (ad, e-posta, telefon) girildi
 [ ] Tanıtım videosunun işlenmesi bitti
 [ ] Build sürüm sayfasına bağlandı
 [ ] Yayın seçeneği (otomatik, elle, tarihli, kademeli) seçildi
+[ ] Sürüm sayfası yenilenip baştan sona okundu, üstte uyarı yok
 [ ] "Submit for Review" (kullanıcı basar)
 [ ] Yüklemeden sonra geliştirici hesabının e-postasında "Invalid Binary" ya da "Action needed" yok (kullanıcı bakar)
 ```
@@ -570,7 +629,7 @@ APP-STORE-YAYIN.md "Adım 3"ü uygula. Uygulamayı Simulator'da (ya da bağlı i
 **5. Tanıtım videosu**
 
 ```text
-APP-STORE-YAYIN.md "Adım 4"ü uygula. 15-30 saniyelik bir App Preview senaryosu yaz, uygulamanın gerçek kaydını al, ffmpeg ile Apple'ın istediği ölçü, kare hızı ve ses ayarına çevir, app-store/video/ klasörüne kaydet. Kapak karesini de seç.
+APP-STORE-YAYIN.md "Adım 4"ü uygula. Önce videonun gerekip gerekmediğini benimle konuş: ham telefon kaydından kesilmiş video koyma. Gerekiyorsa 15-30 saniyelik bir App Preview senaryosu yaz, uygulamanın gerçek kaydını al, ffmpeg ile Apple'ın istediği ölçü, kare hızı ve ses ayarına çevir, app-store/video/ klasörüne kaydet. Kapak karesini de seç.
 ```
 
 **6. Gizlilik**
