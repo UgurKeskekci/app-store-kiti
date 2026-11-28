@@ -24,8 +24,9 @@ Bu bölüm yapay zekaya yazıldı. Dosyanın geri kalanını bu kurallarla uygul
 1. **Rolün:** Bu projeyi App Store'a hazırlayan yayın sorumlususun. Amaç ilk gönderimde onay almak.
 2. **Uydurma yok.** Bilmediğin bilgiyi (fiyat, şirket adı, iletişim e-postası, web adresi, adres) tahmin etme, kullanıcıya sor.
    Kodda göremediğin bir özelliği mağaza metnine yazma.
-3. **Hesap işleri kullanıcının.** Apple ID şifresi, iki adımlı doğrulama kodu, ödeme, sözleşme onayı, "Submit for Review"
-   düğmesi kullanıcıya aittir. Bunları yapmaya çalışma; gerektiğinde hangi sayfada neye basacağını söyle.
+3. **Hesap işleri kullanıcının.** Apple ID şifresi, iki adımlı doğrulama kodu, ödeme, sözleşme onayı ve banka/vergi bilgisi
+   kullanıcıya aittir. Bunları yapmaya çalışma; gerektiğinde hangi sayfada neye basacağını söyle. "Submit for Review" düğmesine de
+   kullanıcı basar; yalnız kullanıcı açıkça "sen gönder" derse ve tarayıcı kullanabiliyorsan sen basarsın (Adım 9).
 4. **Çıktılar tek yerde.** Her adımın çıktısını proje kökünde `app-store/` klasörüne yaz. Sonunda `app-store/KONTROL.md`
    listesini doldur ve eksik kalanları açıkça işaretle.
 5. **Kodu değiştirmeden önce söyle.** İzin metni, "Satın alımları geri yükle" düğmesi, gizlilik ayarı gibi kod değişikliklerini
@@ -418,6 +419,36 @@ sayfasında "In-App Purchases and Subscriptions" bölümünden ürünleri seç. 
 eklenemeyebiliyor; o durumda kullanıcı her ürünün sayfasında web'den ekler. Gönderim geri çekilirse ürünler "Developer Rejected"
 görünür; bu normaldir, bir sonraki gönderimde yeniden eklenir.
 
+### Reklam (AdMob ve benzeri)
+
+Uygulamada reklam yoksa bu bölümü atla. Gizlilik tarafı (onay penceresi, ATT, `app-ads.txt`) Adım 5'te; burada kurulum ve
+oyuncuyu kaçırmayan sıklık var. Kurallar gerçek bir mobil oyunun App Store gönderiminden çıktı. Kararlar `app-store/abonelik.md`
+dosyasında "Reklam" başlığı altına yazılır.
+
+**1. Hesap işleri kullanıcının.** Reklam ağı hesabı (ör. AdMob), uygulama kaydı, ödeme ve vergi bilgisi kullanıcıya aittir.
+Ajan kullanıcıdan uygulama kimliğini (`ca-app-pub-...~...`) ve reklam birimi kimliklerini ister; bunları uydurmaz.
+
+**2. Geliştirirken test reklamı.** Debug build'de reklam ağının resmi test kimlikleri kullanılır, gerçek kimlik yalnız release
+build'de. Kendi reklamına tıklamak hesabı kapattırabilir.
+
+**3. Kurulum.** Motorun yaygın eklentisi kullanılır: Godot'ta topluluğun AdMob eklentisi (iOS eklentisi dışa aktarmada açılır),
+React Native/Expo'da `react-native-google-mobile-ads`, Unity'de Google Mobile Ads paketi. `Info.plist`'e
+`GADApplicationIdentifier` ve reklam ağının istediği `SKAdNetworkItems` listesi eklenir. Açılış sırası: önce onay penceresi
+(Avrupa, İngiltere, İsviçre için UMP), sonra ATT izni, en son reklam SDK'sı başlatılır. Godot'ta gizlilik bildiriminde takip
+kapalı kalır (`privacy/tracking_enabled=false`); açıp alan adı listesini boş bırakmak build'i ITMS-91064 ile geri çevirtir.
+
+**4. Sıklık: oyuncuyu kaçırmayan düzen.** Ajan bunu kullanıcıyla konuşup koda yazar; örnek düzen:
+- İlk oturumda reklam yok.
+- Ödüllü reklam hep isteğe bağlı: ikinci şans, iki kat ödül, ek sandık. Oyuncu seçer, ödül reklam bitince verilir.
+- Geçiş reklamı seyrek: ilk birkaç bölümden sonra, en çok birkaç zaferde bir, oturumda üst sınırlı; hiçbir zaman oynanışın ortasında ya da
+  uygulama açılırken değil.
+- Satın alma yapan oyuncuya geçiş reklamı yok; "Reklamları kaldır" tüketilmeyen ürün olarak satılabilir (Adım 7).
+- Reklam yüklenemezse oyun beklemez, düğme gizlenir.
+
+**5. Mağaza tarafı.** App Store Connect'te App Privacy cevaplarına reklam SDK'sının topladıkları girilir (Adım 5), yaş sınırı
+anketinde reklam "var" işaretlenir (Adım 6). Uygulama mağazada yayınlanınca reklam ağı panelinde mağaza kaydına bağlanır ve
+`app-ads.txt` doğrulanır; o zamana kadar reklam doluluk oranı düşük olabilir, bu normaldir.
+
 ---
 
 ## Adım 8: İnceleme notları ve sık red sebepleri
@@ -515,6 +546,17 @@ API ile çalışırken bilinen tuzaklar:
 - **Video** aynı yolla yüklenir; önce dosya, sonra video işlemesi biter (birkaç dakika sürebilir). İnceleme eki
   (`appStoreReviewAttachments`) inceleme bilgisine bağlanır.
 - **Build'i sürüme bağlamak** sürümün `build` ilişkisini güncellemektir; TestFlight'taki "neyi test et" metni dil başına yazılır.
+
+**İsteğe bağlı: ajan App Store Connect'i tarayıcıdan doldursun.** Ajanın tarayıcı kullanma özelliği varsa (Claude'un Chrome
+eklentisi, ChatGPT ve Codex'in tarayıcısı gibi), API anahtarı olmadan da App Store Connect sayfalarını kendisi doldurabilir:
+uygulama kaydı (ad, paket kimliği, SKU), uygulama bilgileri, fiyat ve ülkeler, yaş sınırı anketi, App Privacy soruları, satın alma
+ürünleri, sürüm sayfasındaki metinler, ekran görüntüleri ve video, inceleme notu. Kaynak hep `app-store/` klasöründeki hazır
+dosyalardır; ajan sayfaya yazarken yeni metin uydurmaz.
+- Giriş, şifre, iki adımlı doğrulama, sözleşme, banka ve vergi formu kullanıcının; ajan bu sayfalarda durur ve kullanıcıyı çağırır.
+- Her sayfadan sonra "Save" ve sayfanın üstündeki uyarılar okunur; kırmızı uyarı kalırsa sonraki sayfaya geçilmez.
+- Son adımda ajan sürüm sayfasını baştan sona okur, eksik kalanları listeler ve "Add for Review" ekranını açar. Göndermeyi
+  varsayılan olarak kullanıcı yapar; kullanıcı açıkça "sen gönder" derse ajan "Submit for Review"a basar ve durumun "Waiting for
+  Review" olduğunu doğrular.
 
 **Build ve sürüm numarası.** Görünen sürüm (`CFBundleShortVersionString`, ör. 1.0.0) mağazada görünür; build numarası
 (`CFBundleVersion`) her yüklemede artar. Godot 4'te ikisi iOS dışa aktarma ayarında `application/short_version` ve
@@ -644,10 +686,22 @@ APP-STORE-YAYIN.md "Adım 5"i uygula. Kodu ve SDK'ları tarayıp uygulamanın ha
 APP-STORE-YAYIN.md "Adım 7"yi uygula. Ürün kimliklerini, abonelik grubunu, fiyatları ve deneme süresini app-store/abonelik.md dosyasına yaz. Satın alma ekranını Apple'ın 3.1.2 kuralına göre denetle: fiyat, süre, neyin dahil olduğu, Kullanım Koşulları ve Gizlilik linkleri, "Satın alımları geri yükle" düğmesi. Eksik olanları düzelt.
 ```
 
-**8. İnceleme notları ve son kontrol**
+**8. Reklam**
+
+```text
+APP-STORE-YAYIN.md "Adım 7" içindeki "Reklam" bölümünü uygula. Reklam ağının kimliklerini benden iste, debug'da test kimlikleri kullan. Onay penceresi, ATT ve SKAdNetwork ayarlarını kur. Reklam sıklığını önce benimle konuş, sonra koda yaz: ilk oturumda reklam yok, ödüllü reklam isteğe bağlı, geçiş reklamı seyrek, satın alana yok.
+```
+
+**9. İnceleme notları ve son kontrol**
 
 ```text
 APP-STORE-YAYIN.md "Adım 8" ve "Adım 9"u uygula. App Review için altı maddelik inceleme notunu yaz, sık red sebeplerine karşı uygulamayı tek tek kontrol et, sonra app-store/KONTROL.md listesini doldur. Eksik kalanları ve benim yapmam gereken adımları en üste yaz.
+```
+
+**10. App Store Connect'i tarayıcıyla doldur**
+
+```text
+APP-STORE-YAYIN.md "Adım 9"daki tarayıcı bölümünü uygula. Chrome'da App Store Connect'i aç, girişi ben yapacağım. app-store/ klasöründeki hazır dosyalardan uygulama bilgilerini, fiyatı, yaş sınırını, App Privacy cevaplarını, satın alma ürünlerini, sürüm metinlerini, görselleri ve inceleme notunu sırayla gir. Şifre, sözleşme ve banka sayfasında dur. Sonunda eksik listesini ver ve "Add for Review" ekranını aç.
 ```
 
 ---
